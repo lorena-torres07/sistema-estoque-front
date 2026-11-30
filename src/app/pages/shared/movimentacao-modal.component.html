@@ -1,8 +1,6 @@
-
 <button class="primario botao-adicionar" type="button" (click)="abrirForm()">
   <span aria-hidden="true" class="mais">+</span> Movimentação
 </button>
-
 
 <dialog #dialogo class="catalogo-dialogo" aria-labelledby="titulo-dialogo-movimentacao" (cancel)="cancelar($event)">
   <form class="modal-layout" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
@@ -54,9 +52,77 @@
     }
 
     <footer class="modal-rodape">
-      <button type="button" class="secundario" [disabled]="ocupado()" (click)="fechar()">Cancelar</button>
+      <button type="button" class="secundario" [disabled]="ocupado()" (click)="fechar()">Fechar</button>
       <button type="submit" class="primario" [disabled]="ocupado()">Salvar movimentação</button>
     </footer>
+
+    <section style="border-top: 2px solid #cbd5e1; padding: 1.25rem 1.5rem 1.5rem; background: #f1f5f9;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <h3 style="margin: 0; font-size: 1rem; font-weight: 700; color: #0f172a;">Histórico de movimentações</h3>
+          <span style="background: #e2e8f0; color: #334155; font-size: 0.75rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px;">
+            {{ historico().length }}
+          </span>
+        </div>
+
+        @if (historico().length > 3) {
+          <button
+            type="button"
+            class="secundario"
+            style="padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 600; background: #ffffff;"
+            (click)="alternarExpansao()">
+            {{ expandido() ? 'Recolher lista' : 'Ver todas (' + historico().length + ')' }}
+          </button>
+        }
+      </div>
+
+      @if (carregandoHistorico()) {
+        <div style="padding: 1rem; text-align: center; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; color: #475569; font-size: 0.85rem;">
+          Carregando histórico do servidor...
+        </div>
+      } @else if (historico().length === 0) {
+        <div style="padding: 1.1rem; text-align: center; background: #ffffff; border: 1px dashed #94a3b8; border-radius: 8px; color: #475569; font-size: 0.85rem;">
+          Nenhuma movimentação registrada ainda. As entradas e saídas salvas aparecerão aqui.
+        </div>
+      } @else {
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; max-height: 240px; overflow-y: auto; padding-right: 0.2rem;">
+          @for (mov of historicoVisivel(); track mov.id) {
+            <li
+              [style.border-left]="mov.tipo === 'ENTRADA' ? '4px solid #16a34a' : '4px solid #dc2626'"
+              style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0.9rem; background: #ffffff; border-top: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);">
+              
+              <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span
+                    [style.background]="mov.tipo === 'ENTRADA' ? '#dcfce7' : '#fee2e2'"
+                    [style.color]="mov.tipo === 'ENTRADA' ? '#15803d' : '#b91c1c'"
+                    style="font-size: 0.7rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px; letter-spacing: 0.03em;">
+                    {{ mov.tipo }}
+                  </span>
+                  <strong style="color: #0f172a; font-size: 0.9rem;">{{ mov.produtoNome }}</strong>
+                </div>
+
+                <span style="color: #475569; font-size: 0.78rem;">
+                  {{ mov.dataMovimentacao | date:'dd/MM/yyyy HH:mm' }}
+                  @if (mov.observacao) {
+                    , {{ mov.observacao }}
+                  }
+                </span>
+              </div>
+
+              <div style="text-align: right; display: flex; flex-direction: column; gap: 0.2rem;">
+                <span [style.color]="mov.tipo === 'ENTRADA' ? '#15803d' : '#b91c1c'" style="font-weight: 700; font-size: 0.95rem;">
+                  {{ mov.tipo === 'ENTRADA' ? '+' : '-' }}{{ mov.quantidade }} un.
+                </span>
+                <span style="color: #475569; font-size: 0.76rem; font-weight: 500;">
+                  Saldo: <strong>{{ mov.estoqueAtual }}</strong>
+                </span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
 
   </form>
 </dialog>

@@ -1,8 +1,25 @@
 import { HttpClient } from '@angular/common/http';
-import { InjectionToken, inject, Injectable } from '@angular/core';
-import { map } from 'rxjs';
+import { InjectionToken, inject, Injectable, signal } from '@angular/core';
+import { map, tap } from 'rxjs';
 import { Categoria, CategoriaDados } from '../models/categoria';
 import { ProdutoDados, ProdutoResposta } from '../models/produto';
+
+export interface MovimentacaoDados {
+  produtoId: number;
+  quantidade: number;
+  observacao?: string;
+}
+
+export interface MovimentacaoResposta {
+  id: number;
+  produtoId: number;
+  produtoNome: string;
+  tipo: 'ENTRADA' | 'SAIDA';
+  quantidade: number;
+  estoqueAtual: number;
+  dataMovimentacao: string;
+  observacao: string | null;
+}
 
 export const CATALOGO_API_URL = new InjectionToken<string>('URL da API do catálogo', {
   providedIn: 'root',
@@ -13,6 +30,8 @@ export const CATALOGO_API_URL = new InjectionToken<string>('URL da API do catál
 export class CatalogoApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(CATALOGO_API_URL).replace(/\/$/, '');
+
+  readonly movimentacaoRegistrada = signal(0);
 
   listarProdutos() {
     return this.http.get<ProdutoResposta[]>(`${this.base}/produtos`).pipe(
@@ -46,5 +65,16 @@ export class CatalogoApi {
 
   excluirCategoria(id: number) {
     return this.http.delete<void>(`${this.base}/categorias/${id}`);
+  }
+
+  listarHistorico() {
+    return this.http.get<MovimentacaoResposta[]>(`${this.base}/movimentacoes`);
+  }
+
+  registrarMovimentacao(tipo: 'ENTRADA' | 'SAIDA', dados: MovimentacaoDados) {
+    const rota = tipo === 'ENTRADA' ? 'entrada' : 'saida';
+    return this.http.post<MovimentacaoResposta>(`${this.base}/movimentacoes/${rota}`, dados).pipe(
+      tap(() => this.movimentacaoRegistrada.update(contador => contador + 1)),
+    );
   }
 }
