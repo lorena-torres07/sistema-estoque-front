@@ -1,4 +1,4 @@
-# Style Guide — Sistema Mercatto
+# Style Guide — EstoqueUp
 
 ## 1. Tipografia
 

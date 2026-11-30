@@ -7,7 +7,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   template: `
     <aside class="sidebar" id="menu-lateral" aria-label="Menu principal">
       <div class="sidebar-topo">
-      <a class="brand" routerLink="/dashboard" aria-label="Mercatto, ir para o Dashboard" (click)="fecharMenu.emit()">
+      <a class="brand" routerLink="/dashboard" aria-label="EstoqueUp, ir para o Dashboard" (click)="fecharMenu.emit()">
         <span class="brand-symbol" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="M3 7v10l9 5 9-5V7M12 12v10"/></svg>
         </span>

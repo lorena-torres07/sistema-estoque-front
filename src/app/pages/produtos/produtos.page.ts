@@ -74,7 +74,6 @@ export class ProdutosPage {
     nome: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
     preco: ['', [Validators.required, validarPreco]],
     estoqueMinimo: ['0', [Validators.required, Validators.pattern(/^\d+$/), Validators.max(2147483647)]],
-    quantidadeEstoque: ['0', [Validators.required, Validators.pattern(/^\d+$/), Validators.max(2147483647)]],
     categoriaId: this.forms.control<number | null>(null, Validators.required),
     codigoBarras: ['', [Validators.pattern(/^\d{8,14}$/)]],
   });
@@ -148,7 +147,6 @@ export class ProdutosPage {
       nome: produto?.nome ?? '',
       preco: produto ? String(produto.preco).replace('.', ',') : '',
       estoqueMinimo: String(produto?.estoqueMinimo ?? 0),
-      quantidadeEstoque: String(produto?.quantidadeEmEstoque ?? 0),
       categoriaId: produto?.categoriaId ?? this.categoriaSelecionada(),
       codigoBarras: produto?.codigoBarras ?? '',
     });
@@ -179,7 +177,7 @@ export class ProdutosPage {
   protected salvar() {
     if (this.ocupado()) return;
     this.form.markAllAsTouched();
-    const { nome, preco: precoDigitado, estoqueMinimo, quantidadeEstoque, categoriaId, codigoBarras } = this.form.getRawValue();
+    const { nome, preco: precoDigitado, estoqueMinimo, categoriaId, codigoBarras } = this.form.getRawValue();
     const preco = lerPreco(precoDigitado);
     if (this.form.invalid || preco === null || categoriaId === null) return;
     if (!this.categoriasPorId().has(categoriaId)) {
@@ -189,12 +187,10 @@ export class ProdutosPage {
     const id = this.editando()?.id ?? null;
     this.ocupado.set(true);
     this.erroDialogo.set('');
+    // O saldo NÃO é enviado: na API ele só muda por movimentações (entrada/saída).
     this.api.salvarProduto(id, {
       nome: nome.trim(), preco, estoqueMinimo: Number(estoqueMinimo), categoriaId,
       codigoBarras: codigoBarras || null,
-      ...(id === null
-        ? { quantidadeInicial: Number(quantidadeEstoque) }
-        : { quantidadeEmEstoque: Number(quantidadeEstoque) }),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

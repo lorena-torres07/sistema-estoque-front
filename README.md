@@ -1,77 +1,78 @@
-# EstoqueUp — Gestão de Estoque
+# EstoqueUp — Front-end
 
-Front-end Angular do projeto de residência para gestão de estoque de supermercado. O sistema consulta produtos e categorias, mostra indicadores no Dashboard e oferece telas de cadastro e edição. A API é feita em Java/Spring Boot com PostgreSQL e pertence a um repositório separado da equipe.
+Interface Angular do sistema de gestão de estoque de supermercado. A API Java/Spring Boot e o PostgreSQL ficam no [repositório do backend](https://github.com/gaahtenorio/sistema-estoque-backend).
 
 ## Documentação
 
-- [Plano de tarefas do front-end](docs/Plano-tarefas-Frontend.md): responsabilidades das Pessoas 1, 2 e 3, validações e pendências.
-- [Style guide](docs/style-guide.md): tipografia, cores, componentes e espaçamento da interface.
-- [Integração com o backend local](docs/Integracao-backend-local.md): mudanças locais a transportar para o repositório das Pessoas 4, 5 e 6, com motivos e contrato esperado pelo Angular.
+- [Plano de tarefas do front-end](docs/Plano-tarefas-Frontend.md): responsabilidades, entregas e validações.
+- [Style guide](docs/style-guide.md): padrões visuais da interface.
+- [Integração com o backend local](docs/Integracao-backend-local.md): registro **histórico** de ajustes locais; consulte o aviso no início antes de usar os contratos antigos.
 
-## Situação do projeto
+## Equipe
 
-- **Pessoa 1:** estrutura, navegação, Dashboard, catálogo de consulta e complementos de interface implementados. Os fluxos e ajustes recentes foram validados; a revisão visual ampla do Dashboard continua registrada no [plano do front-end](docs/Plano-tarefas-Frontend.md).
-- **Pessoa 2:** telas de produtos e categorias integradas e validadas. A base original dessas telas foi desenvolvida por Lorena Torres; os commits originais permanecem no histórico do Git.
-- **Pessoa 3:** tela completa de movimentações, formulários de entrada/saída e histórico ainda pendentes. O Dashboard já mostra as últimas movimentações em modo de consulta.
-- **Pessoas 4, 5 e 6:** alguns ajustes necessários à integração existem somente em um backend local separado. O [repasse técnico do backend](docs/Integracao-backend-local.md) descreve o que precisa ser revisado e incorporado pela equipe.
-
-## Tecnologias e estrutura
-
-| Camada | Tecnologia | Onde está |
+| Integrante | Frente | Responsabilidade |
 | --- | --- | --- |
-| Interface | Angular 21 e TypeScript | `src/` neste repositório |
-| API | Java 21 e Spring Boot | Repositório da equipe de backend |
-| Banco de dados | PostgreSQL | Configurado pela equipe de backend |
+| Gabriel Tenório | Back-end | Projeto Spring Boot, PostgreSQL e categorias |
+| Renata Oliveira | Back-end | Movimentações e estoque baixo |
+| Luis Felipe Bezerra | Back-end | Produtos e validações |
+| Mariana Oliveira | Front-end | Estrutura, navegação, Dashboard, catálogo e ajustes de interface |
+| Lorena Torres | Front-end | Telas de produtos e categorias, organização e publicação |
+| José Luis Felipe | Front-end | Modal de movimentações |
 
-O Angular está na raiz deste repositório. `src/app/pages/` contém as páginas; `src/app/layout/` contém sidebar e header; `src/app/services/` concentra as chamadas HTTP; `src/app/app.routes.ts` define as rotas. A pasta local `sistema-estoque-backend/`, quando existir, é **ignorada pelo Git deste frontend** e não entra no commit ou merge daqui.
+As telas de produtos e categorias partiram do trabalho de Lorena Torres; os commits originais permanecem no histórico do Git.
 
-## Executar no desenvolvimento
+## Tecnologias e organização
 
-1. Instale uma versão de Node.js compatível com Angular 21 e as dependências do projeto:
+| Camada | Tecnologia | Local |
+| --- | --- | --- |
+| Front-end | Angular 21, TypeScript 5.9 e RxJS | Este repositório |
+| API | Java 21 e Spring Boot | [Repositório do backend](https://github.com/gaahtenorio/sistema-estoque-backend) |
+| Banco | PostgreSQL | Configuração do backend |
 
-   ```sh
-   npm ci
-   ```
+O Angular está na raiz. As rotas ficam em `src/app/app.routes.ts`, as telas em `src/app/pages/`, o layout em `src/app/layout/` e as chamadas HTTP em `src/app/services/`. A pasta `sistema-estoque-backend/`, se estiver presente localmente, é ignorada pelo Git deste repositório.
 
-2. Inicie a API Spring Boot da equipe com PostgreSQL, ouvindo em `http://127.0.0.1:8080`. A configuração do banco e o comando de execução ficam no repositório do backend. Para reproduzir os fluxos de saldo inicial, edição de saldo e arquivamento, a API precisa incorporar as regras do [repasse técnico](docs/Integracao-backend-local.md).
+## Como executar
 
-3. Inicie o Angular:
+1. Instale Node.js compatível com Angular 21 (20.19+ ou 22.12+) e execute `npm ci` na raiz deste repositório.
+2. Inicie o PostgreSQL e o backend **na pasta do repositório do backend**, seguindo as instruções de lá. No PowerShell, use `.\mvnw.cmd spring-boot:run`. Configure a senha do banco conforme o README do backend. A API deve responder em `http://127.0.0.1:8080/api/categorias`.
+3. Em outro terminal, na raiz deste repositório, execute `npm start` e abra `http://localhost:4200/`.
 
-   ```sh
-   npm start
-   ```
+O [proxy de desenvolvimento](proxy.conf.json) encaminha `/api` para `http://127.0.0.1:8080`. Se a API estiver desligada, as telas que consultam dados exibirão erro. Para gerar o pacote de produção, execute `npm run build`; os arquivos para hospedagem ficam em `dist/catalogo/browser/`. Em produção, configure as rotas do Angular e o encaminhamento de `/api` para o backend; o proxy funciona somente no servidor de desenvolvimento.
 
-4. Abra `http://localhost:4200/`. O [proxy de desenvolvimento](proxy.conf.json) encaminha chamadas `/api/**` para `http://127.0.0.1:8080`. Se a API estiver desligada, as páginas mostram estados de erro e não conseguirão carregar ou salvar dados.
+## Páginas e integração
 
-Para gerar e verificar o pacote de produção do frontend:
+| Rota/tela | Funcionalidade | Endpoints usados nesta branch |
+| --- | --- | --- |
+| `/dashboard` | Indicadores, estoque baixo e cinco últimas movimentações | `GET /api/produtos`, `GET /api/produtos/estoque-baixo`, `GET /api/movimentacoes` |
+| `/catalogo` | Consulta por nome/código, categoria, preço e disponibilidade | `GET /api/produtos`, `GET /api/categorias` |
+| `/produtos` | Busca, filtros, paginação, cadastro, edição, detalhes e exclusão | `GET/POST /api/produtos`, `PUT/DELETE /api/produtos/{id}`, `GET /api/categorias` |
+| `/categorias` | Busca, paginação, cadastro, edição, detalhes e exclusão | `GET/POST /api/categorias`, `PUT/DELETE /api/categorias/{id}`, `GET /api/produtos` |
+| Botão “+ Movimentação” | Modal de entrada/saída ainda em integração nesta branch | `GET /api/produtos`; **ainda não envia POST** |
 
-```sh
-npm run build
+O cadastro e a edição de produto enviam somente dados cadastrais e estoque mínimo. Exemplo de `POST /api/produtos`:
+
+```json
+{
+  "nome": "Refrigerante Cola 2L",
+  "codigoBarras": "7894900011517",
+  "preco": 8.49,
+  "estoqueMinimo": 5,
+  "categoriaId": 1
+}
 ```
 
-O resultado fica em `dist/catalogo/`. Ao hospedar o Angular, configure fallback para `index.html` nas rotas da aplicação e encaminhe `/api` à API da equipe. O `proxy.conf.json` é usado pelo servidor de desenvolvimento, não substitui essa configuração de hospedagem.
+Pelo contrato atualizado da equipe, o produto começa com saldo **0**. `quantidadeEmEstoque` é um dado de **resposta**, mostrado nas telas, e não é enviado nos formulários. A alteração do saldo deve ocorrer por `POST /api/movimentacoes/entrada` ou `POST /api/movimentacoes/saida`. A API também deve impedir a exclusão de produtos com movimentações registradas (`409`).
 
-## Páginas e navegação
+**Situação desta branch:** a integração real do botão “+ Movimentação” está em outra branch. Aqui, o botão ainda não grava na API, então sua mensagem de sucesso **não confirma** uma movimentação real. Junte a entrega dessa outra branch antes de demonstrar o fluxo completo de estoque.
 
-| Rota | Finalidade |
-| --- | --- |
-| `/dashboard` | Total de produtos, unidades em estoque, alertas e últimas movimentações. “Ver itens em atenção” abre a gestão de produtos filtrada por estoque baixo. |
-| `/catalogo` | Consulta de produtos com busca por nome ou código, filtro por categoria e exibição de preço e disponibilidade. Não possui ações de cadastro. |
-| `/produtos` | Gestão de produtos: busca, filtro, paginação, cadastro, edição, detalhes e exclusão. No celular, a listagem aparece em cards. |
-| `/categorias` | Gestão de categorias: busca, paginação, cadastro, edição, detalhes e exclusão. |
+## Roteiro de conferência manual
 
-No menu, **Catálogo** abre a vitrine de consulta. **Estoque → Produtos/Categorias** abre as telas de gestão. Em telas pequenas, a sidebar abre sobre o conteúdo e pode ser fechada pela seta, pelo fundo escurecido ou pela navegação.
+Com banco, backend e Angular rodando:
 
-## Contrato com a API
+1. Cadastre uma categoria e um produto. No formulário de produto, confira que não há campos “Estoque inicial” ou “Estoque atual” e que aparece a explicação sobre movimentações.
+2. Confirme que o produto novo aparece com **0 unidades** em Produtos, Catálogo e Dashboard. Edite os dados cadastrais e confira que o saldo continua igual.
+3. Confira “EstoqueUp” na aba do navegador, no menu lateral e nos títulos das rotas.
+4. Após integrar a branch de movimentações, registre uma entrada e uma saída; verifique saldo, alertas e histórico. Teste uma saída superior ao saldo e confira a mensagem da API.
+5. Após registrar movimentações, tente excluir o produto e confira a resposta `409` da API.
 
-O frontend usa a base relativa `/api`:
-
-| Recurso | Endpoints utilizados |
-| --- | --- |
-| Produtos | `GET /api/produtos`, `POST /api/produtos`, `PUT /api/produtos/{id}`, `DELETE /api/produtos/{id}` |
-| Categorias | `GET /api/categorias`, `POST /api/categorias`, `PUT /api/categorias/{id}`, `DELETE /api/categorias/{id}` |
-| Dashboard | `GET /api/produtos/estoque-baixo`, `GET /api/movimentacoes` e `GET /api/produtos` |
-
-O cadastro de produto envia `quantidadeInicial` para registrar uma entrada no histórico. A edição envia `quantidadeEmEstoque` como saldo final desejado; a API deve registrar a diferença como entrada ou saída. A exclusão arquiva o produto para preservar suas movimentações e tirá-lo do catálogo e dos indicadores. Essas regras, os exemplos de JSON, os responsáveis no backend e os pontos de atenção no banco estão detalhados em [Integração com o backend local](docs/Integracao-backend-local.md).
-
-
+O [plano do front-end](docs/Plano-tarefas-Frontend.md) distingue o que já foi validado do que ainda precisa de conferência manual.

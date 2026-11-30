@@ -128,7 +128,7 @@
         <div><h2 id="titulo-dialogo-produto">Excluir produto?</h2><p>Confirme a remoção do catálogo.</p></div>
         <button type="button" class="modal-fechar" aria-label="Fechar exclusão do produto" [disabled]="ocupado()" (click)="fechar()">×</button>
       </header>
-      <div class="modal-conteudo"><p>O item <strong>{{ produto.nome }}</strong> será removido do catálogo. Seu histórico de movimentações será preservado.</p></div>
+      <div class="modal-conteudo"><p>O item <strong>{{ produto.nome }}</strong> será removido do catálogo. <strong>Produtos com movimentações registradas não podem ser excluídos</strong> — nesse caso a API avisará e o produto será mantido.</p></div>
       @if (erroDialogo()) { <p class="erro modal-erro" role="alert">{{ erroDialogo() }}</p> }
       <footer class="modal-rodape">
         <button type="button" class="secundario" [disabled]="ocupado()" (click)="fechar()" autofocus>Cancelar</button>
@@ -165,16 +165,12 @@
             [attr.aria-invalid]="form.controls.preco.touched && form.controls.preco.invalid" aria-describedby="erro-produto-preco">
           @if (form.controls.preco.touched && form.controls.preco.invalid) { <small class="erro" id="erro-produto-preco">Informe um valor a partir de zero, com até 2 casas decimais.</small> }
         </label>
-        <label>{{ editando() ? 'Estoque atual' : 'Estoque inicial' }}
-          <input formControlName="quantidadeEstoque" inputmode="numeric" placeholder="0" required
-            [attr.aria-invalid]="form.controls.quantidadeEstoque.touched && form.controls.quantidadeEstoque.invalid" aria-describedby="erro-produto-quantidade-estoque">
-          @if (form.controls.quantidadeEstoque.touched && form.controls.quantidadeEstoque.invalid) { <small class="erro" id="erro-produto-quantidade-estoque">Informe um número inteiro a partir de zero.</small> }
-        </label>
         <label>Estoque mínimo
           <input formControlName="estoqueMinimo" inputmode="numeric" placeholder="0" required
             [attr.aria-invalid]="form.controls.estoqueMinimo.touched && form.controls.estoqueMinimo.invalid" aria-describedby="erro-produto-estoque-minimo">
           @if (form.controls.estoqueMinimo.touched && form.controls.estoqueMinimo.invalid) { <small class="erro" id="erro-produto-estoque-minimo">Informe um número inteiro a partir de zero.</small> }
         </label>
+        <p class="campo-ajuda campo-largo">O saldo em estoque não é definido aqui: todo produto começa com 0 e o saldo muda apenas por entradas e saídas de mercadorias.</p>
       </fieldset>
       @if (erroDialogo()) { <p class="erro modal-erro" role="alert">{{ erroDialogo() }}</p> }
       <footer class="modal-rodape">
