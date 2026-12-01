@@ -17,7 +17,7 @@ Interface Angular do sistema de gestão de estoque de supermercado. A API Java/S
 | Luis Felipe Bezerra | Back-end | Produtos e validações |
 | Mariana Oliveira | Front-end | Estrutura, navegação, Dashboard, catálogo e ajustes de interface |
 | Lorena Torres | Front-end | Telas de produtos e categorias, organização e publicação |
-| José Luis Felipe | Front-end | Modal de movimentações |
+| José Luis Felipe | Front-end | Formulário de entrada e saída de movimentações |
 
 As telas de produtos e categorias partiram do trabalho de Lorena Torres; os commits originais permanecem no histórico do Git.
 
@@ -45,9 +45,9 @@ O [proxy de desenvolvimento](proxy.conf.json) encaminha `/api` para `http://127.
 | --- | --- | --- |
 | `/dashboard` | Indicadores, estoque baixo e cinco últimas movimentações | `GET /api/produtos`, `GET /api/produtos/estoque-baixo`, `GET /api/movimentacoes` |
 | `/catalogo` | Consulta por nome/código, categoria, preço e disponibilidade | `GET /api/produtos`, `GET /api/categorias` |
+| `/movimentacoes` | Histórico completo com busca, filtros, paginação, detalhes e botão de nova movimentação | `GET /api/movimentacoes`, `GET /api/produtos`, `POST /api/movimentacoes/entrada`, `POST /api/movimentacoes/saida` |
 | `/produtos` | Busca, filtros, paginação, cadastro, edição, detalhes e exclusão | `GET/POST /api/produtos`, `PUT/DELETE /api/produtos/{id}`, `GET /api/categorias` |
 | `/categorias` | Busca, paginação, cadastro, edição, detalhes e exclusão | `GET/POST /api/categorias`, `PUT/DELETE /api/categorias/{id}`, `GET /api/produtos` |
-| Botão “+ Movimentação” | Modal de entrada/saída com histórico e confirmação do saldo | `GET /api/produtos`, `GET /api/movimentacoes`, `POST /api/movimentacoes/entrada`, `POST /api/movimentacoes/saida` |
 
 O cadastro e a edição de produto enviam somente dados cadastrais e estoque mínimo. Exemplo de `POST /api/produtos`:
 
@@ -63,7 +63,9 @@ O cadastro e a edição de produto enviam somente dados cadastrais e estoque mí
 
 Pelo contrato atualizado da equipe, o produto começa com saldo **0**. `quantidadeEmEstoque` é um dado de **resposta**, mostrado nas telas, e não é enviado nos formulários. A alteração do saldo deve ocorrer por `POST /api/movimentacoes/entrada` ou `POST /api/movimentacoes/saida`. A API também deve impedir a exclusão de produtos com movimentações registradas (`409`).
 
-O botão de movimentação envia a operação à API e só mostra confirmação após resposta de sucesso. Se a API recusar a saída por saldo insuficiente, a mensagem retornada em `mensagem` aparece no modal. Após salvar, Dashboard, Produtos e Catálogo recarregam os dados sem sair da página. O histórico do modal lista tipo, produto, quantidade, data e observação; o saldo atual da confirmação vem da resposta do `POST`.
+No menu lateral, **Movimentações** fica entre Catálogo e Estoque. O Dashboard também tem o atalho “Ver todas”. Na página, “Nova movimentação” abre o formulário em modal. A página consulta o histórico completo e permite buscar por produto, observação ou data, filtrar por tipo e produto, paginar e ver detalhes. Os filtros e a paginação funcionam sobre os registros devolvidos por `GET /api/movimentacoes`.
+
+O formulário envia a operação à API e só mostra confirmação após resposta de sucesso. Se a API recusar a saída por saldo insuficiente, a mensagem retornada em `mensagem` aparece no modal. Após salvar, a página de Movimentações atualiza o histórico sem F5; Dashboard, Produtos e Catálogo consultam os dados atuais quando abertos. O saldo atual da confirmação vem da resposta do `POST`; a tabela histórica mostra quantidade e data, sem tratar o saldo atual como saldo daquela movimentação.
 
 ## Roteiro de conferência manual
 
@@ -72,9 +74,10 @@ Com banco, backend e Angular rodando:
 1. Cadastre uma categoria e um produto. No formulário de produto, confira que não há campos “Estoque inicial” ou “Estoque atual” e que aparece a explicação sobre movimentações.
 2. Confirme que o produto novo aparece com **0 unidades** em Produtos, Catálogo e Dashboard. Edite os dados cadastrais e confira que o saldo continua igual.
 3. Confira “EstoqueUp” na aba do navegador, no menu lateral e nos títulos das rotas.
-4. Estando no Dashboard, registre uma **Entrada** de 10 pelo botão “+ Movimentação”. Confira que indicadores e últimas movimentações mudam sem trocar de página. Repita a conferência em Produtos e Catálogo.
-5. Registre uma **Saída** de 7. Confira saldo 3 e alerta de estoque baixo quando o mínimo for 5.
-6. Tente uma saída maior que o saldo disponível. O modal deve permanecer aberto e mostrar a explicação específica da API; nenhum saldo deve mudar.
-7. Após registrar movimentações, tente excluir o produto e confira a resposta `409` da API.
+4. Abra **Movimentações** pelo menu ou pelo atalho “Ver todas” do Dashboard. Use **Nova movimentação** e registre uma **Entrada** de 10. O modal fecha após sucesso, e a nova linha aparece na tabela sem F5.
+5. Teste a busca por produto ou observação, os filtros de tipo e produto, a paginação quando houver mais de oito itens e o ícone de olho para ver detalhes. Confira também a página no celular.
+6. Registre uma **Saída** de 7. Confira saldo 3 em Produtos e Catálogo e alerta de estoque baixo no Dashboard quando o mínimo for 5.
+7. Tente uma saída maior que o saldo disponível. O modal deve permanecer aberto e mostrar a explicação específica da API; nenhum saldo deve mudar nem surgir uma linha no histórico.
+8. Após registrar movimentações, tente excluir o produto e confira a resposta `409` da API.
 
 O [plano do front-end](docs/Plano-tarefas-Frontend.md) distingue o que já foi validado do que ainda precisa de conferência manual.

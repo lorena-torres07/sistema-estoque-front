@@ -1,15 +1,14 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Produto } from '../../models/produto';
-import { CatalogoApi, MovimentacaoResposta } from '../../services/catalogo-api';
+import { CatalogoApi } from '../../services/catalogo-api';
 import { NotificacaoService } from '../../services/notificacao.service';
 import { mensagemErro } from './catalogo-ui';
 
 @Component({
   selector: 'app-movimentacao-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule],
   templateUrl: './movimentacao-modal.component.html',
   styleUrl: '../../pages/shared/catalogo.css',
 })
@@ -21,23 +20,14 @@ export class MovimentacaoModalComponent {
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
 
   protected readonly produtos = signal<Produto[]>([]);
-  protected readonly historico = signal<MovimentacaoResposta[]>([]);
   protected readonly carregandoProdutos = signal(false);
-  protected readonly carregandoHistorico = signal(false);
-  protected readonly erroHistorico = signal('');
-  protected readonly expandido = signal(false);
   protected readonly ocupado = signal(false);
   protected readonly erroDialogo = signal('');
-
-  protected readonly historicoVisivel = computed(() => {
-    const lista = this.historico();
-    return this.expandido() ? lista : lista.slice(0, 3);
-  });
 
   protected readonly form = this.forms.nonNullable.group({
     produtoId: this.forms.control<number | null>(null, Validators.required),
     tipo: this.forms.nonNullable.control<'ENTRADA' | 'SAIDA'>('ENTRADA', Validators.required),
-    quantidade: ['1', [Validators.required, Validators.pattern(/^[1-9]\d*$/)]],
+    quantidade: ['1', [Validators.required, Validators.pattern(/^[1-9]\d*$/), Validators.max(2147483647)]],
     observacao: ['', [Validators.maxLength(255)]],
   });
 
@@ -45,7 +35,6 @@ export class MovimentacaoModalComponent {
     this.erroDialogo.set('');
     this.produtos.set([]);
     this.carregandoProdutos.set(true);
-    this.expandido.set(false);
     this.form.reset({
       produtoId: null,
       tipo: 'ENTRADA',
@@ -64,32 +53,8 @@ export class MovimentacaoModalComponent {
       },
     });
 
-    this.carregarHistorico();
-
     this.detector.detectChanges();
     this.dialogo().nativeElement.showModal();
-  }
-
-  private carregarHistorico() {
-    this.carregandoHistorico.set(true);
-    this.erroHistorico.set('');
-    this.api.listarHistorico().subscribe({
-      next: lista => {
-        const ordenada = [...lista].sort(
-          (a, b) => new Date(b.dataMovimentacao).getTime() - new Date(a.dataMovimentacao).getTime(),
-        );
-        this.historico.set(ordenada);
-        this.carregandoHistorico.set(false);
-      },
-      error: erro => {
-        this.erroHistorico.set(mensagemErro(erro, 'Não foi possível carregar o histórico.'));
-        this.carregandoHistorico.set(false);
-      },
-    });
-  }
-
-  alternarExpansao() {
-    this.expandido.update(valor => !valor);
   }
 
   fechar() {
@@ -131,7 +96,7 @@ export class MovimentacaoModalComponent {
           quantidade: '1',
           observacao: '',
         });
-        this.carregarHistorico();
+        this.dialogo().nativeElement.close();
         this.notificacao.mostrar(
           `${resposta.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada. Estoque atual: ${resposta.estoqueAtual}.`,
         );

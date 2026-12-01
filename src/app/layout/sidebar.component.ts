@@ -27,6 +27,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11V5a2 2 0 0 1 2-2h6l10 10-8 8L3 11Z"/><circle cx="8" cy="8" r="1"/></svg>
           Catálogo
         </a>
+        <a routerLink="/movimentacoes" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="fecharMenu.emit()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v17m0 0-4-4m4 4 4-4M17 21V4m0 0-4 4m4-4 4 4"/></svg>
+          Movimentações
+        </a>
         <div class="estoque-menu" routerLinkActive="stock-active">
           <button type="button" class="estoque-toggle"
             [attr.aria-expanded]="estoqueAberto()" aria-controls="estoque-links"

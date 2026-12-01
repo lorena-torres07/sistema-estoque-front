@@ -10,7 +10,7 @@ Este plano acompanha **todo o front-end Angular**, dividido entre as Pessoas 1, 
 
 | Ajuste | O que foi implementado | Verificação pendente |
 | --- | --- | --- |
-| F1 — Movimentações reais | O modal envia entrada e saída à API, consulta o histórico, mostra saldo após sucesso e mensagem específica de erro; Dashboard, Produtos e Catálogo recarregam os dados após salvar. | Conferir entrada, saída, atualização sem F5 e saída superior ao saldo com o backend atualizado. |
+| F1 — Movimentações reais | O formulário em modal envia entrada e saída à API, mostra saldo após sucesso e mensagem específica de erro. O histórico completo está na rota `/movimentacoes` e recarrega após salvar. | Conferir entrada, saída, atualização sem F5 e saída superior ao saldo com o backend atualizado. |
 | F2 — Produto sem campo de saldo | Cadastro e edição enviam apenas dados cadastrais e estoque mínimo. O produto começa com saldo 0; entrada e saída mudam o saldo. | Conferir os formulários e o saldo após criar e editar um produto. |
 | F3 — Nome EstoqueUp | Nome unificado na aba, nos títulos das rotas, no menu, no pacote npm e no style guide. | Conferir visualmente aba e navegação. |
 | F4 — Documentação | README reúne equipe, tecnologias, execução, telas, endpoints e roteiro manual; este plano acompanha o progresso do front-end. | Manter os resultados dos testes manuais atualizados aqui. |
@@ -23,7 +23,7 @@ Os arquivos de patch usados para preparar esses ajustes eram material temporári
 | --- | --- | --- |
 | 1 — Estrutura, Dashboard e complementos do front-end | Dashboard funcional; catálogo de consulta, navegação, listagem, modais e atalhos validados pela desenvolvedora | Revisão visual ampla do Dashboard permanece como tarefa separada. |
 | 2 — Produtos e Categorias | Listagens, cadastros, edição, exclusão e busca validados na versão anterior; formulário sem saldo a conferir | Validar no navegador o novo contrato de produto e o bloqueio de exclusão quando houver movimentações. |
-| 3 — Movimentação de estoque | Modal registra entrada e saída pela API e consulta o histórico; implementação a conferir no navegador | Validar o fluxo ponta a ponta; decidir com a equipe se o histórico completo precisa de página própria. |
+| 3 — Movimentação de estoque | Página própria lista o histórico; formulário em modal registra entrada e saída pela API | Validar busca, filtros, paginação, detalhes, responsividade e fluxo ponta a ponta. |
 
 ## Pessoa 1 — Estrutura e Dashboard
 
@@ -50,10 +50,11 @@ Estes itens foram acrescentados ao front-end após a base original de Produtos e
 | Paginação de produtos e categorias | Validado pela desenvolvedora | Até 8 produtos e 5 categorias por página, com contagem, números e controles Anterior/Próximo. |
 | Avisos de confirmação após ações | Validado pela desenvolvedora | Mensagens temporárias no canto inferior direito após cadastro, edição ou exclusão concluídos pela API. |
 | Formulário de produto sem campos de saldo | Implementado; conferir no navegador | Os campos de estoque inicial e atual foram removidos do cadastro e da edição. O formulário explica que o saldo começa em 0 e muda por movimentações. Substitui o ajuste de saldo antes validado. |
+| Página de movimentações e navegação | Implementado; conferir no navegador | A Pessoa 1 acrescentou a rota `/movimentacoes`, o item entre Catálogo e Estoque no menu e “Ver todas” no Dashboard. A busca global fica à direita no cabeçalho; o filtro de tipo foi ampliado para mostrar o texto completo. A página usa a mesma estrutura visual de Produtos, com busca, filtros, paginação e detalhes. O registro em modal reutiliza o fluxo da Pessoa 3. |
 | Reformulação visual e responsividade das telas de gestão | Validado pela desenvolvedora | Tabelas, cards móveis, modais de cadastro/edição/detalhes, paleta Inter/laranja e sidebar móvel sobreposta seguem as referências e foram conferidos. |
 | Atalho do Dashboard para itens em atenção | Validado pela desenvolvedora | “Ver itens em atenção” abre `/produtos?estoque=baixo`; a listagem mostra apenas produtos com saldo igual ou inferior ao mínimo e oferece “Mostrar todos”. |
 
-**Entrega funcional da Pessoa 1:** navegação, Dashboard e catálogo de consulta ligados à API, com os complementos acima. As três telas recarregam os dados após uma movimentação registrada pela Pessoa 3. Esta atualização ainda precisa de conferência no navegador.
+**Entrega funcional da Pessoa 1:** navegação, Dashboard, catálogo de consulta e estrutura da página de Movimentações ligados à API, com os complementos acima. A página nova e seus filtros ainda precisam de conferência no navegador.
 
 ## Pessoa 2 — Produtos e Categorias
 
@@ -90,31 +91,32 @@ Os casos de validação foram conferidos pela desenvolvedora em execução.
 
 | Tarefa da divisão | Status | Evidência e próximo passo |
 | --- | --- | --- |
-| Criar tela de movimentações | Parcial | O modal global no header mostra o histórico, inclusive lista expandida. Ainda não existe rota `/movimentacoes` ou página própria; confirmar com a equipe se ela é necessária. |
+| Criar tela de movimentações | Implementado; conferir no navegador | A rota `/movimentacoes` lista o histórico completo, com busca por produto/observação/data, filtros por tipo e produto, paginação, detalhes e estados de carregamento, vazio e erro. |
 | Criar formulário de entrada de produtos | Implementado; conferir no navegador | O modal envia `POST /api/movimentacoes/entrada` e mostra o saldo devolvido pela API. |
 | Criar formulário de saída de produtos | Implementado; conferir no navegador | O modal envia `POST /api/movimentacoes/saida`; a API valida saldo disponível. |
-| Selecionar produtos cadastrados | Implementado; conferir no navegador | O modal consulta `GET /api/produtos`, mostra os produtos existentes e impede salvar sem seleção. Não usa produto fictício se a consulta falhar. |
+| Selecionar produtos cadastrados | Implementado; conferir no navegador | O modal da página consulta `GET /api/produtos`, mostra os produtos existentes e impede salvar sem seleção. Não usa produto fictício se a consulta falhar. |
 | Informar a quantidade movimentada | Implementado; conferir no navegador | O modal exige quantidade inteira positiva e a envia à API. |
-| Exibir o tipo de movimentação | Implementado; conferir no navegador | O formulário permite Entrada ou Saída; o histórico no modal e no Dashboard mostra o tipo. |
-| Exibir histórico de movimentações | Implementado no modal; conferir no navegador | O modal consulta `GET /api/movimentacoes`, ordena pela data e permite expandir a lista. O Dashboard mostra cinco registros. Página própria ainda depende de decisão de escopo. |
-| Exibir data e quantidade movimentada | Implementado; conferir no navegador | O histórico no modal e no Dashboard mostra data, quantidade e tipo. |
+| Exibir o tipo de movimentação | Implementado; conferir no navegador | O formulário permite Entrada ou Saída; a página e o Dashboard mostram o tipo de cada registro. |
+| Exibir histórico de movimentações | Implementado; conferir no navegador | A página consulta `GET /api/movimentacoes`, ordena pela data e oferece busca, filtros e paginação. O Dashboard mostra cinco registros recentes. |
+| Exibir data e quantidade movimentada | Implementado; conferir no navegador | A página, os detalhes e o Dashboard mostram data, quantidade e tipo. |
 | Mostrar mensagens de sucesso e erro | Implementado; conferir no navegador | A confirmação só aparece após `POST` bem-sucedido. Erros de conexão e a `mensagem` da API, inclusive saldo insuficiente, aparecem no modal. |
-| Integrar com a API Java | Implementado; conferir no navegador | O modal usa `GET /api/produtos`, `GET /api/movimentacoes` e os `POST` de entrada/saída. Um sinal de atualização recarrega Dashboard, Produtos e Catálogo após sucesso. |
+| Integrar com a API Java | Implementado; conferir no navegador | O formulário consulta `GET /api/produtos` e envia os `POST` de entrada/saída. A página consulta `GET /api/movimentacoes` e recarrega após sucesso; as outras telas consultam os dados atuais ao abrir. |
 
-**Entrega da Pessoa 3:** o modal integrado está no código; falta a conferência manual ponta a ponta. A página independente de histórico completo ainda depende da definição de escopo da equipe.
+**Entrega da Pessoa 3:** formulário em modal e histórico completo na página estão no código; falta a conferência manual ponta a ponta.
 
 ## Pendências para concluir a revisão do front-end
 
 1. **Continuar a revisão visual do Dashboard.** Sidebar, catálogo, produtos, categorias, menu móvel, cards, modais, tabelas, abas e paginação foram validados pela desenvolvedora. O Dashboard e elementos adicionais do header ainda podem ser comparados com a referência; não exibir nome, percentuais ou notificações fictícias.
-2. **Conferir a responsividade do modal de movimentações.** O layout das demais telas foi validado pela desenvolvedora; o modal integrado precisa de conferência em largura móvel.
+2. **Conferir a responsividade da página e do modal de movimentações.** A lista vira cards no celular; busca, filtros e botão de cadastro também precisam de conferência em largura móvel.
 3. **Validar a regra de exclusão da API atualizada.** Produto com movimentações deve permanecer cadastrado e devolver `409`; categoria com produtos vinculados também deve ser protegida conforme o contrato do backend.
-4. **Definir a necessidade de página própria de movimentações.** O modal global já registra entrada/saída e lista o histórico. Se a equipe exigir rota `/movimentacoes`, criar a página e link no menu.
+4. **Validar a página de Movimentações.** Conferir busca, filtros por tipo e produto, paginação, modal de detalhes, estados de erro/vazio e abertura do formulário pelo botão “Nova movimentação”.
 5. **Validar o fluxo completo de estoque.** Com uma categoria e um produto cadastrados, registrar entrada, confirmar o novo saldo e o histórico; registrar saída válida e conferir saldo; testar saída acima do estoque disponível e quantidade inválida.
 
 ## Evidências e dependências
 
 - O build de produção Angular foi executado sem erros na branch `feat/dashboard-layout`.
 - Após trazer a `main` para `feat/ajustes-front-estoqueup` em 30/11/2026, `npm run build` passou com o modal integrado e as atualizações das três telas. O fluxo com PostgreSQL e API ainda depende da conferência manual da desenvolvedora.
+- O build Angular também passou na branch `feat/pagina-movimentacoes` com a rota, a página e o modal de cadastro. Os filtros e o fluxo com dados reais ainda precisam da conferência da desenvolvedora.
 - As novas páginas de produtos e categorias foram renderizadas no navegador em largura de desktop e móvel. Também foram inspecionados o menu sobreposto e os modais móveis de cadastro de produto e categoria. Os números e estados exibidos continuam vindo da API, sem dados fictícios.
 - A versão anterior do backend local teve 17 testes de integração para cadastro com saldo inicial, ajuste na edição e arquivamento. Esses testes documentam a proposta antiga e não validam o contrato atual da equipe. A desenvolvedora confirmou a exclusão anterior no navegador; a nova regra `409` ainda precisa ser conferida em conjunto com a API atualizada.
 - A API local e o proxy Angular responderam HTTP 200 nas consultas de produtos, categorias, estoque baixo e movimentações. O Dashboard não usa números de exemplo como dados reais.

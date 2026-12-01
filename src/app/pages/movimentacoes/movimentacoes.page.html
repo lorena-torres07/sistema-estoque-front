@@ -1,0 +1,97 @@
+<section class="catalogo movimentacoes" aria-labelledby="titulo-movimentacoes">
+  <header class="catalogo-cabecalho">
+    <h1 id="titulo-movimentacoes">Movimentações de Estoque</h1>
+    <p>Consulte entradas e saídas e acompanhe o histórico de mercadorias.</p>
+  </header>
+
+  <div class="catalogo-painel" [attr.aria-busy]="carregando()">
+    <div class="catalogo-barra">
+      <label class="busca-campo">
+        <span class="sr-only">Buscar movimentação por produto, observação ou data</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input #campoBusca type="search" placeholder="Buscar produto ou observação..." [value]="busca()" (input)="buscar(campoBusca.value)">
+      </label>
+      <label class="filtro-campo filtro-tipo">
+        <span class="sr-only">Filtrar por tipo de movimentação</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        <select #campoTipo [value]="tipo()" (change)="filtrarTipo(campoTipo.value)">
+          <option value="TODOS">Todos os tipos</option>
+          <option value="ENTRADA">Entradas</option>
+          <option value="SAIDA">Saídas</option>
+        </select>
+      </label>
+      <label class="filtro-campo filtro-produto">
+        <span class="sr-only">Filtrar por produto</span>
+        <select #campoProduto [value]="produtoId() ?? ''" (change)="filtrarProduto(campoProduto.value)">
+          <option value="">Todos os produtos</option>
+          @for (item of produtos(); track item.id) { <option [value]="item.id">{{ item.nome }}</option> }
+        </select>
+      </label>
+      <app-movimentacao-modal />
+    </div>
+
+    @if (carregando()) {
+      <div class="estado" role="status">Carregando movimentações…</div>
+    } @else if (erro()) {
+      <div class="estado"><p role="alert">{{ erro() }}</p><button type="button" class="secundario" (click)="carregar()">Tentar novamente</button></div>
+    } @else if (!visiveis().length) {
+      <div class="estado">
+        @if (busca().trim() || tipo() !== 'TODOS' || produtoId() !== null) {
+          <p>Nenhuma movimentação corresponde aos filtros.</p>
+          <button type="button" class="secundario" (click)="limparFiltros()">Limpar filtros</button>
+        } @else {
+          <p>Nenhuma movimentação registrada. Use “Nova movimentação” para começar.</p>
+        }
+      </div>
+    } @else {
+      <div class="tabela">
+        <table class="movimentacoes-tabela" aria-label="Histórico de movimentações">
+          <thead><tr><th scope="col">Produto</th><th scope="col">Tipo</th><th scope="col">Quantidade</th><th scope="col">Data e hora</th><th scope="col">Observação</th><th scope="col">Ações</th></tr></thead>
+          <tbody>
+            @for (item of itensPagina(); track item.id) {
+              <tr>
+                <th scope="row" data-campo="Produto">
+                  <span class="produto-celula"><span class="icone-caixa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2.5 8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3L12 2.5Z"/><path d="m3.5 7.3 8.5 4.8 8.5-4.8M12 12.1v9.4"/></svg></span><span class="produto-nome">{{ item.produtoNome }}<small>Movimentação #{{ item.id }}</small></span></span>
+                </th>
+                <td data-campo="Tipo"><span class="tipo-movimentacao" [class.saida]="item.tipo === 'SAIDA'">{{ item.tipo === 'ENTRADA' ? 'Entrada' : 'Saída' }}</span></td>
+                <td class="valor" data-campo="Quantidade" [class.quantidade-saida]="item.tipo === 'SAIDA'">{{ item.tipo === 'ENTRADA' ? '+' : '−' }}{{ item.quantidade }} un.</td>
+                <td data-campo="Data e hora">{{ item.dataMovimentacao | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="observacao" data-campo="Observação">{{ item.observacao || '—' }}</td>
+                <td data-campo="Ações"><button type="button" class="acao-icone" [attr.aria-label]="'Ver detalhes da movimentação de ' + item.produtoNome" title="Ver detalhes" (click)="abrirDetalhes(item)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (!carregando() && !erro()) {
+      <footer class="paginacao" aria-live="polite">
+        <span>Mostrando {{ primeiroItem() }}–{{ ultimoItem() }} de {{ visiveis().length }} movimentações</span>
+        <nav aria-label="Páginas de movimentações">
+          <button type="button" [disabled]="paginaAtual() === 1" (click)="irParaPagina(paginaAtual() - 1)">Anterior</button>
+          @for (numero of paginasVisiveis(); track numero) {
+            <button type="button" [class.atual]="numero === paginaAtual()" [attr.aria-current]="numero === paginaAtual() ? 'page' : null" (click)="irParaPagina(numero)">{{ numero }}</button>
+          }
+          <button type="button" [disabled]="paginaAtual() === totalPaginas()" (click)="irParaPagina(paginaAtual() + 1)">Próximo</button>
+        </nav>
+      </footer>
+    }
+  </div>
+</section>
+
+<dialog #dialogoDetalhes class="catalogo-dialogo" aria-labelledby="titulo-detalhes-movimentacao">
+  @if (detalhando(); as item) {
+    <div class="modal-layout">
+      <header class="modal-cabecalho"><div><h2 id="titulo-detalhes-movimentacao">Detalhes da movimentação</h2><p>Registro #{{ item.id }}</p></div><button type="button" class="modal-fechar" aria-label="Fechar detalhes" (click)="fecharDetalhes()">×</button></header>
+      <dl class="detalhes-produto modal-conteudo">
+        <div><dt>Produto</dt><dd>{{ item.produtoNome }}</dd></div>
+        <div><dt>Tipo</dt><dd>{{ item.tipo === 'ENTRADA' ? 'Entrada' : 'Saída' }}</dd></div>
+        <div><dt>Quantidade</dt><dd>{{ item.tipo === 'ENTRADA' ? '+' : '−' }}{{ item.quantidade }} unidades</dd></div>
+        <div><dt>Data e hora</dt><dd>{{ item.dataMovimentacao | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+        <div class="campo-largo"><dt>Observação</dt><dd>{{ item.observacao || 'Não informada' }}</dd></div>
+      </dl>
+      <footer class="modal-rodape"><button type="button" class="secundario" (click)="fecharDetalhes()">Fechar</button></footer>
+    </div>
+  }
+</dialog>
