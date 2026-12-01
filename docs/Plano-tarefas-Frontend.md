@@ -6,6 +6,17 @@ Este plano acompanha **todo o front-end Angular**, dividido entre as Pessoas 1, 
 
 **Como ler o status:** “Feito” significa que a funcionalidade está no código. “Validado” indica também confirmação do fluxo em execução. “Parcial” significa que existe apenas parte da tarefa, sem completar a entrega da pessoa responsável. “Verificar” indica código existente que ainda precisa de conferência manual antes da entrega final.
 
+## Ajustes de integração incorporados
+
+| Ajuste | O que foi implementado | Verificação pendente |
+| --- | --- | --- |
+| F1 — Movimentações reais | O modal envia entrada e saída à API, consulta o histórico, mostra saldo após sucesso e mensagem específica de erro; Dashboard, Produtos e Catálogo recarregam os dados após salvar. | Conferir entrada, saída, atualização sem F5 e saída superior ao saldo com o backend atualizado. |
+| F2 — Produto sem campo de saldo | Cadastro e edição enviam apenas dados cadastrais e estoque mínimo. O produto começa com saldo 0; entrada e saída mudam o saldo. | Conferir os formulários e o saldo após criar e editar um produto. |
+| F3 — Nome EstoqueUp | Nome unificado na aba, nos títulos das rotas, no menu, no pacote npm e no style guide. | Conferir visualmente aba e navegação. |
+| F4 — Documentação | README reúne equipe, tecnologias, execução, telas, endpoints e roteiro manual; este plano acompanha o progresso do front-end. | Manter os resultados dos testes manuais atualizados aqui. |
+
+Os arquivos de patch usados para preparar esses ajustes eram material temporário de aplicação. O contrato atual e as pendências ficam no [README](../README.md) e neste plano.
+
 ## Visão geral
 
 | Pessoa | Situação atual | Principal pendência |
@@ -90,7 +101,7 @@ Os casos de validação foram conferidos pela desenvolvedora em execução.
 | Mostrar mensagens de sucesso e erro | Implementado; conferir no navegador | A confirmação só aparece após `POST` bem-sucedido. Erros de conexão e a `mensagem` da API, inclusive saldo insuficiente, aparecem no modal. |
 | Integrar com a API Java | Implementado; conferir no navegador | O modal usa `GET /api/produtos`, `GET /api/movimentacoes` e os `POST` de entrada/saída. Um sinal de atualização recarrega Dashboard, Produtos e Catálogo após sucesso. |
 
-**Entrega da Pessoa 3:** integração do modal está nesta branch após o merge local da `main`; falta a conferência manual ponta a ponta. A página independente de histórico completo ainda depende da definição de escopo da equipe.
+**Entrega da Pessoa 3:** o modal integrado está no código; falta a conferência manual ponta a ponta. A página independente de histórico completo ainda depende da definição de escopo da equipe.
 
 ## Pendências para concluir a revisão do front-end
 
@@ -107,5 +118,5 @@ Os casos de validação foram conferidos pela desenvolvedora em execução.
 - As novas páginas de produtos e categorias foram renderizadas no navegador em largura de desktop e móvel. Também foram inspecionados o menu sobreposto e os modais móveis de cadastro de produto e categoria. Os números e estados exibidos continuam vindo da API, sem dados fictícios.
 - A versão anterior do backend local teve 17 testes de integração para cadastro com saldo inicial, ajuste na edição e arquivamento. Esses testes documentam a proposta antiga e não validam o contrato atual da equipe. A desenvolvedora confirmou a exclusão anterior no navegador; a nova regra `409` ainda precisa ser conferida em conjunto com a API atualizada.
 - A API local e o proxy Angular responderam HTTP 200 nas consultas de produtos, categorias, estoque baixo e movimentações. O Dashboard não usa números de exemplo como dados reais.
-- O back-end local em `sistema-estoque-backend/` é ignorado pelo Git do front-end. O [repasse técnico anterior](Integracao-backend-local.md) ficou preservado como histórico e **não** deve ser usado como contrato atual. A integração de movimentações foi incorporada nesta branch a partir da `main`; sua execução ainda precisa ser validada pela desenvolvedora.
+- O back-end local em `sistema-estoque-backend/` é ignorado pelo Git do front-end. O [repasse técnico anterior](Integracao-backend-local.md) ficou preservado como histórico e **não** deve ser usado como contrato atual. A integração de movimentações já está no código; sua execução ainda precisa ser validada pela desenvolvedora.
 - O histórico dos arquivos originais de Produtos e Categorias continua atribuído a Lorena Torres no Git, após a movimentação do Angular para a raiz.
