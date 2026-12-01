@@ -23,7 +23,7 @@ export interface MovimentacaoResposta {
 
 export const CATALOGO_API_URL = new InjectionToken<string>('URL da API do catálogo', {
   providedIn: 'root',
-  factory: () => '/api',
+  factory: () => 'https://estoqueup-backend.onrender.com/api',
 });
 
 @Injectable({ providedIn: 'root' })
@@ -47,7 +47,9 @@ export class CatalogoApi {
 
   salvarProduto(id: number | null, dados: ProdutoDados) {
     const url = `${this.base}/produtos`;
-    return id === null ? this.http.post<unknown>(url, dados) : this.http.put<unknown>(`${url}/${id}`, dados);
+    return id === null
+      ? this.http.post<unknown>(url, dados)
+      : this.http.put<unknown>(`${url}/${id}`, dados);
   }
 
   excluirProduto(id: number) {
@@ -60,7 +62,9 @@ export class CatalogoApi {
 
   salvarCategoria(id: number | null, dados: CategoriaDados) {
     const url = `${this.base}/categorias`;
-    return id === null ? this.http.post<unknown>(url, dados) : this.http.put<unknown>(`${url}/${id}`, dados);
+    return id === null
+      ? this.http.post<unknown>(url, dados)
+      : this.http.put<unknown>(`${url}/${id}`, dados);
   }
 
   excluirCategoria(id: number) {
@@ -73,7 +77,11 @@ export class CatalogoApi {
 
   registrarMovimentacao(tipo: 'ENTRADA' | 'SAIDA', dados: MovimentacaoDados) {
     const rota = tipo === 'ENTRADA' ? 'entrada' : 'saida';
-    return this.http.post<MovimentacaoResposta>(`${this.base}/movimentacoes/${rota}`, dados).pipe(
+
+    return this.http.post<MovimentacaoResposta>(
+      `${this.base}/movimentacoes/${rota}`,
+      dados
+    ).pipe(
       tap(() => this.movimentacaoRegistrada.update(contador => contador + 1)),
     );
   }
