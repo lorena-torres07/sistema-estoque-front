@@ -1,10 +1,10 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { Produto } from '../../models/produto';
 import { CatalogoApi, MovimentacaoResposta } from '../../services/catalogo-api';
 import { NotificacaoService } from '../../services/notificacao.service';
+import { mensagemErro } from './catalogo-ui';
 
 @Component({
   selector: 'app-movimentacao-modal',
@@ -18,12 +18,13 @@ export class MovimentacaoModalComponent {
   private readonly notificacao = inject(NotificacaoService);
   private readonly detector = inject(ChangeDetectorRef);
   private readonly forms = inject(FormBuilder);
-  private readonly router = inject(Router);
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
 
   protected readonly produtos = signal<Produto[]>([]);
   protected readonly historico = signal<MovimentacaoResposta[]>([]);
+  protected readonly carregandoProdutos = signal(false);
   protected readonly carregandoHistorico = signal(false);
+  protected readonly erroHistorico = signal('');
   protected readonly expandido = signal(false);
   protected readonly ocupado = signal(false);
   protected readonly erroDialogo = signal('');
@@ -42,6 +43,8 @@ export class MovimentacaoModalComponent {
 
   abrirForm() {
     this.erroDialogo.set('');
+    this.produtos.set([]);
+    this.carregandoProdutos.set(true);
     this.expandido.set(false);
     this.form.reset({
       produtoId: null,
@@ -51,9 +54,13 @@ export class MovimentacaoModalComponent {
     });
 
     this.api.listarProdutos().subscribe({
-      next: lista => this.produtos.set(lista),
-      error: () => {
-        this.erroDialogo.set('Não foi possível carregar a lista de produtos do servidor.');
+      next: lista => {
+        this.produtos.set(lista);
+        this.carregandoProdutos.set(false);
+      },
+      error: erro => {
+        this.carregandoProdutos.set(false);
+        this.erroDialogo.set(mensagemErro(erro, 'Não foi possível carregar a lista de produtos.'));
       },
     });
 
@@ -65,6 +72,7 @@ export class MovimentacaoModalComponent {
 
   private carregarHistorico() {
     this.carregandoHistorico.set(true);
+    this.erroHistorico.set('');
     this.api.listarHistorico().subscribe({
       next: lista => {
         const ordenada = [...lista].sort(
@@ -73,7 +81,8 @@ export class MovimentacaoModalComponent {
         this.historico.set(ordenada);
         this.carregandoHistorico.set(false);
       },
-      error: () => {
+      error: erro => {
+        this.erroHistorico.set(mensagemErro(erro, 'Não foi possível carregar o histórico.'));
         this.carregandoHistorico.set(false);
       },
     });
@@ -126,19 +135,10 @@ export class MovimentacaoModalComponent {
         this.notificacao.mostrar(
           `${resposta.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada. Estoque atual: ${resposta.estoqueAtual}.`,
         );
-        const urlAtual = this.router.url;
-        void this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-          void this.router.navigateByUrl(urlAtual);
-        });
       },
       error: err => {
         this.ocupado.set(false);
-        const mensagemBackend = err?.error?.message || err?.error?.erro || err?.error?.detail;
-        this.erroDialogo.set(
-          typeof mensagemBackend === 'string'
-            ? mensagemBackend
-            : 'Erro ao registrar movimentação. Verifique o estoque disponível e a conexão com o servidor.',
-        );
+        this.erroDialogo.set(mensagemErro(err, 'Não foi possível registrar a movimentação.'));
       },
     });
   }

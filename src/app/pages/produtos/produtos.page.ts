@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -25,6 +25,7 @@ export class ProdutosPage {
   private readonly params = toSignal(this.route.queryParamMap);
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
   private readonly destroyRef = inject(DestroyRef);
+  private ultimaMovimentacao = this.api.movimentacaoRegistrada();
 
   protected readonly produtos = signal<Produto[]>([]);
   protected readonly categorias = signal<Categoria[]>([]);
@@ -74,12 +75,18 @@ export class ProdutosPage {
     nome: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
     preco: ['', [Validators.required, validarPreco]],
     estoqueMinimo: ['0', [Validators.required, Validators.pattern(/^\d+$/), Validators.max(2147483647)]],
-    quantidadeEstoque: ['0', [Validators.required, Validators.pattern(/^\d+$/), Validators.max(2147483647)]],
     categoriaId: this.forms.control<number | null>(null, Validators.required),
     codigoBarras: ['', [Validators.pattern(/^\d{8,14}$/)]],
   });
 
   constructor() {
+    effect(() => {
+      const versao = this.api.movimentacaoRegistrada();
+      if (versao !== this.ultimaMovimentacao) {
+        this.ultimaMovimentacao = versao;
+        this.carregar();
+      }
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       this.busca.set(params.get('busca') ?? '');
       this.pagina.set(1);
@@ -148,7 +155,6 @@ export class ProdutosPage {
       nome: produto?.nome ?? '',
       preco: produto ? String(produto.preco).replace('.', ',') : '',
       estoqueMinimo: String(produto?.estoqueMinimo ?? 0),
-      quantidadeEstoque: String(produto?.quantidadeEmEstoque ?? 0),
       categoriaId: produto?.categoriaId ?? this.categoriaSelecionada(),
       codigoBarras: produto?.codigoBarras ?? '',
     });
@@ -179,7 +185,7 @@ export class ProdutosPage {
   protected salvar() {
     if (this.ocupado()) return;
     this.form.markAllAsTouched();
-    const { nome, preco: precoDigitado, estoqueMinimo, quantidadeEstoque, categoriaId, codigoBarras } = this.form.getRawValue();
+    const { nome, preco: precoDigitado, estoqueMinimo, categoriaId, codigoBarras } = this.form.getRawValue();
     const preco = lerPreco(precoDigitado);
     if (this.form.invalid || preco === null || categoriaId === null) return;
     if (!this.categoriasPorId().has(categoriaId)) {
@@ -189,12 +195,10 @@ export class ProdutosPage {
     const id = this.editando()?.id ?? null;
     this.ocupado.set(true);
     this.erroDialogo.set('');
+    // O saldo NÃO é enviado: na API ele só muda por movimentações (entrada/saída).
     this.api.salvarProduto(id, {
       nome: nome.trim(), preco, estoqueMinimo: Number(estoqueMinimo), categoriaId,
       codigoBarras: codigoBarras || null,
-      ...(id === null
-        ? { quantidadeInicial: Number(quantidadeEstoque) }
-        : { quantidadeEmEstoque: Number(quantidadeEstoque) }),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

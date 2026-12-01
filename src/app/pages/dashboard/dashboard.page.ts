@@ -1,8 +1,9 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { DashboardApi, MovimentacaoResumo, ProdutoEstoque } from '../../services/dashboard-api';
+import { CatalogoApi } from '../../services/catalogo-api';
 import { mensagemErro } from '../shared/catalogo-ui';
 
 @Component({
@@ -13,7 +14,9 @@ import { mensagemErro } from '../shared/catalogo-ui';
 })
 export class DashboardPage {
   private readonly api = inject(DashboardApi);
+  private readonly catalogoApi = inject(CatalogoApi);
   private readonly destroyRef = inject(DestroyRef);
+  private ultimaMovimentacao = this.catalogoApi.movimentacaoRegistrada();
   private readonly numeros = new Intl.NumberFormat('pt-BR');
   private readonly datas = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
   protected readonly produtos = signal<ProdutoEstoque[]>([]);
@@ -32,6 +35,13 @@ export class DashboardPage {
   protected readonly movimentosRecentes = computed(() => this.movimentacoes().slice(0, 5));
 
   constructor() {
+    effect(() => {
+      const versao = this.catalogoApi.movimentacaoRegistrada();
+      if (versao !== this.ultimaMovimentacao) {
+        this.ultimaMovimentacao = versao;
+        this.carregar();
+      }
+    });
     this.carregar();
   }
 

@@ -1,5 +1,7 @@
 # Integração com o backend local — repasse às Pessoas 4, 5 e 6
 
+> **Documento histórico (24/11/2026).** Os exemplos e alterações locais abaixo descrevem uma proposta anterior, não o contrato atual da equipe. Consulte o [README do front-end](../README.md) e o repositório oficial do backend para integração. A decisão posterior foi: produtos começam com saldo 0; `POST` e `PUT /api/produtos` não recebem `quantidadeInicial` nem `quantidadeEmEstoque`; somente `POST /api/movimentacoes/entrada` e `/saida` alteram o saldo. A exclusão de produto com movimentações deve retornar `409`. As mudanças Java descritas abaixo não estão incluídas neste repositório Angular e não devem ser transportadas como implementação da regra atual.
+
 Este documento descreve **os ajustes existentes no backend local usado para integrar este frontend**. Ele não substitui o repositório da equipe de backend: a pasta `sistema-estoque-backend/` é outro repositório Git e está ignorada por este repositório Angular. Portanto, fazer commit ou merge do frontend **não envia essas alterações Java**. As Pessoas 4, 5 e 6 precisam revisar, adaptar e versionar as mudanças no repositório delas antes de uma entrega integrada.
 
 ## O que o frontend precisa da API
