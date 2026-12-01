@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -16,6 +16,7 @@ export class CatalogoPage {
   private readonly api = inject(CatalogoApi);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private ultimaMovimentacao = this.api.movimentacaoRegistrada();
 
   protected readonly produtos = signal<Produto[]>([]);
   protected readonly categorias = signal<Categoria[]>([]);
@@ -36,6 +37,13 @@ export class CatalogoPage {
   });
 
   constructor() {
+    effect(() => {
+      const versao = this.api.movimentacaoRegistrada();
+      if (versao !== this.ultimaMovimentacao) {
+        this.ultimaMovimentacao = versao;
+        this.carregar();
+      }
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       this.busca.set(params.get('busca') ?? '');
     });

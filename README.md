@@ -47,7 +47,7 @@ O [proxy de desenvolvimento](proxy.conf.json) encaminha `/api` para `http://127.
 | `/catalogo` | Consulta por nome/código, categoria, preço e disponibilidade | `GET /api/produtos`, `GET /api/categorias` |
 | `/produtos` | Busca, filtros, paginação, cadastro, edição, detalhes e exclusão | `GET/POST /api/produtos`, `PUT/DELETE /api/produtos/{id}`, `GET /api/categorias` |
 | `/categorias` | Busca, paginação, cadastro, edição, detalhes e exclusão | `GET/POST /api/categorias`, `PUT/DELETE /api/categorias/{id}`, `GET /api/produtos` |
-| Botão “+ Movimentação” | Modal de entrada/saída ainda em integração nesta branch | `GET /api/produtos`; **ainda não envia POST** |
+| Botão “+ Movimentação” | Modal de entrada/saída com histórico e confirmação do saldo | `GET /api/produtos`, `GET /api/movimentacoes`, `POST /api/movimentacoes/entrada`, `POST /api/movimentacoes/saida` |
 
 O cadastro e a edição de produto enviam somente dados cadastrais e estoque mínimo. Exemplo de `POST /api/produtos`:
 
@@ -63,7 +63,7 @@ O cadastro e a edição de produto enviam somente dados cadastrais e estoque mí
 
 Pelo contrato atualizado da equipe, o produto começa com saldo **0**. `quantidadeEmEstoque` é um dado de **resposta**, mostrado nas telas, e não é enviado nos formulários. A alteração do saldo deve ocorrer por `POST /api/movimentacoes/entrada` ou `POST /api/movimentacoes/saida`. A API também deve impedir a exclusão de produtos com movimentações registradas (`409`).
 
-**Situação desta branch:** a integração real do botão “+ Movimentação” está em outra branch. Aqui, o botão ainda não grava na API, então sua mensagem de sucesso **não confirma** uma movimentação real. Junte a entrega dessa outra branch antes de demonstrar o fluxo completo de estoque.
+O botão de movimentação envia a operação à API e só mostra confirmação após resposta de sucesso. Se a API recusar a saída por saldo insuficiente, a mensagem retornada em `mensagem` aparece no modal. Após salvar, Dashboard, Produtos e Catálogo recarregam os dados sem sair da página. O histórico do modal lista tipo, produto, quantidade, data e observação; o saldo atual da confirmação vem da resposta do `POST`.
 
 ## Roteiro de conferência manual
 
@@ -72,7 +72,9 @@ Com banco, backend e Angular rodando:
 1. Cadastre uma categoria e um produto. No formulário de produto, confira que não há campos “Estoque inicial” ou “Estoque atual” e que aparece a explicação sobre movimentações.
 2. Confirme que o produto novo aparece com **0 unidades** em Produtos, Catálogo e Dashboard. Edite os dados cadastrais e confira que o saldo continua igual.
 3. Confira “EstoqueUp” na aba do navegador, no menu lateral e nos títulos das rotas.
-4. Após integrar a branch de movimentações, registre uma entrada e uma saída; verifique saldo, alertas e histórico. Teste uma saída superior ao saldo e confira a mensagem da API.
-5. Após registrar movimentações, tente excluir o produto e confira a resposta `409` da API.
+4. Estando no Dashboard, registre uma **Entrada** de 10 pelo botão “+ Movimentação”. Confira que indicadores e últimas movimentações mudam sem trocar de página. Repita a conferência em Produtos e Catálogo.
+5. Registre uma **Saída** de 7. Confira saldo 3 e alerta de estoque baixo quando o mínimo for 5.
+6. Tente uma saída maior que o saldo disponível. O modal deve permanecer aberto e mostrar a explicação específica da API; nenhum saldo deve mudar.
+7. Após registrar movimentações, tente excluir o produto e confira a resposta `409` da API.
 
 O [plano do front-end](docs/Plano-tarefas-Frontend.md) distingue o que já foi validado do que ainda precisa de conferência manual.

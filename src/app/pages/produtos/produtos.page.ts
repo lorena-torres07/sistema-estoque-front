@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -25,6 +25,7 @@ export class ProdutosPage {
   private readonly params = toSignal(this.route.queryParamMap);
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
   private readonly destroyRef = inject(DestroyRef);
+  private ultimaMovimentacao = this.api.movimentacaoRegistrada();
 
   protected readonly produtos = signal<Produto[]>([]);
   protected readonly categorias = signal<Categoria[]>([]);
@@ -79,6 +80,13 @@ export class ProdutosPage {
   });
 
   constructor() {
+    effect(() => {
+      const versao = this.api.movimentacaoRegistrada();
+      if (versao !== this.ultimaMovimentacao) {
+        this.ultimaMovimentacao = versao;
+        this.carregar();
+      }
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       this.busca.set(params.get('busca') ?? '');
       this.pagina.set(1);
