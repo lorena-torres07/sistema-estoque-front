@@ -55,14 +55,14 @@ app-header { grid-column: 2; grid-row: 1; min-width: 0; }
 .header-heading { display: grid; gap: 3px; min-width: 0; }
 .header-heading strong { font-size: 1.08rem; letter-spacing: -.03em; }
 .header-heading span { color: #69748a; font-size: .75rem; }
-.header-search { display: flex; align-items: center; gap: 9px; width: min(100%, 360px); height: 41px; padding: 4px 5px 4px 14px; border-radius: 8px; background: #f3f4f6; }
+.header-search { display: flex; align-items: center; gap: 9px; width: min(100%, 360px); height: 41px; margin-left: auto; padding: 4px 5px 4px 14px; border-radius: 8px; background: #f3f4f6; }
 .header-search svg { flex: none; width: 17px; height: 17px; color: #7b879a; }
 .header-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: #15223c; font-size: .78rem; }
 .header-search input::placeholder { color: #8d99ab; }
 .header-search button { height: 31px; padding: 0 10px; border: 0; border-radius: 5px; background: #ff6b00; color: white; font-size: .74rem; font-weight: 700; cursor: pointer; }
 .header-search button:hover { background: #db5b00; }
 .page-content { grid-column: 2; grid-row: 2; width: min(100%, 1500px); min-width: 0; margin-inline: auto; padding: 0 clamp(20px, 4vw, 62px) 50px; }
-.page-content:has(app-produtos), .page-content:has(app-categorias) { padding-inline: clamp(20px, 2vw, 32px); }
+.page-content:has(app-produtos), .page-content:has(app-categorias), .page-content:has(app-movimentacoes) { padding-inline: clamp(20px, 2vw, 32px); }
 .pular { z-index: 10; }
 .notificacao {
   position: fixed;
@@ -115,7 +115,7 @@ app-header { grid-column: 2; grid-row: 1; min-width: 0; }
   .app-header { align-items: stretch; }
   .header-search { width: 100%; }
   .page-content { padding-inline: 16px; }
-  .page-content:has(app-produtos), .page-content:has(app-categorias) { padding-inline: 16px; }
+  .page-content:has(app-produtos), .page-content:has(app-categorias), .page-content:has(app-movimentacoes) { padding-inline: 16px; }
   .notificacao { right: 16px; bottom: 16px; }
 }
 @media (max-width: 600px) {

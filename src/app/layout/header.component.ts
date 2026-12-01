@@ -2,11 +2,9 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { MovimentacaoModalComponent } from '../pages/shared/movimentacao-modal.component';
 
 @Component({
   selector: 'app-header',
-  imports: [MovimentacaoModalComponent],
   template: `
     <header class="app-header">
       <button type="button" class="menu-abrir" aria-label="Abrir menu lateral" aria-controls="menu-lateral"
@@ -23,7 +21,6 @@ import { MovimentacaoModalComponent } from '../pages/shared/movimentacao-modal.c
         <input id="busca-global" type="search" name="busca" placeholder="Buscar produto por nome ou código..." [value]="busca()" (input)="busca.set(campo.value)" #campo>
         <button type="submit" aria-label="Buscar produtos">Buscar</button>
       </form>
-      <app-movimentacao-modal />
     </header>
   `,
 })
@@ -39,6 +36,7 @@ export class HeaderComponent {
   protected readonly titulo = computed(() => {
     switch (this.rota()) {
       case '/catalogo': return 'Catálogo de Produtos';
+      case '/movimentacoes': return 'Movimentações';
       case '/produtos': return 'Produtos';
       case '/categorias': return 'Categorias';
       default: return 'Dashboard';
@@ -47,6 +45,7 @@ export class HeaderComponent {
   protected readonly subtitulo = computed(() => {
     switch (this.rota()) {
       case '/catalogo': return 'Consulta de produtos';
+      case '/movimentacoes': return 'Entradas, saídas e histórico do estoque';
       case '/dashboard':
       case '/': return 'Visão geral do estoque';
       case '/categorias': return 'Gestão de categorias';

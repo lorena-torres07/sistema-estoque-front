@@ -13,6 +13,11 @@ export const appRoutes: Routes = [
     loadComponent: () => import('./pages/catalogo/catalogo.page').then(m => m.CatalogoPage),
   },
   {
+    path: 'movimentacoes',
+    title: 'Movimentações · EstoqueUp',
+    loadComponent: () => import('./pages/movimentacoes/movimentacoes.page').then(m => m.MovimentacoesPage),
+  },
+  {
     path: 'produtos',
     title: 'Produtos · EstoqueUp',
     loadComponent: () => import('./pages/produtos/produtos.page').then(m => m.ProdutosPage),

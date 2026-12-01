@@ -77,7 +77,7 @@
   }
 
   <section class="dashboard-panel" aria-labelledby="titulo-movimentacoes">
-    <div class="panel-heading"><div><h2 id="titulo-movimentacoes">Últimas movimentações</h2><p>Entradas e saídas registradas recentemente.</p></div></div>
+    <div class="panel-heading"><div><h2 id="titulo-movimentacoes">Últimas movimentações</h2><p>Entradas e saídas registradas recentemente.</p></div><a class="panel-action" routerLink="/movimentacoes">Ver todas</a></div>
     @if (carregandoMovimentacoes()) {
       <p class="panel-empty" role="status">Carregando movimentações…</p>
     } @else if (erroMovimentacoes()) {

@@ -6,6 +6,7 @@
   "rewrites": [
     { "source": "/dashboard", "destination": "/index.html" },
     { "source": "/catalogo", "destination": "/index.html" },
+    { "source": "/movimentacoes", "destination": "/index.html" },
     { "source": "/produtos", "destination": "/index.html" },
     { "source": "/categorias", "destination": "/index.html" }
   ]

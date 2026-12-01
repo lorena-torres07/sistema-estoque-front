@@ -127,7 +127,7 @@ dialog::backdrop { background: #1118278c; backdrop-filter: blur(3px); }
   .catalogo-barra { flex-wrap: wrap; }
   .busca-campo { width: min(100%, 360px); flex: 1 1 220px; }
   .filtro-campo { width: 150px; flex: 0 0 150px; }
-  .botao-adicionar { flex: 1 1 100%; }
+  .botao-adicionar { width: 100%; flex: 1 1 100%; }
   .produtos-tabela, .categorias-tabela { min-width: 0; }
   table, tbody { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
