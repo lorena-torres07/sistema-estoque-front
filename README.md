@@ -41,7 +41,7 @@ O [proxy de desenvolvimento](proxy.conf.json) encaminha `/api` para `http://127.
 
 ## Páginas e integração
 
-| Rota/tela | Funcionalidade | Endpoints usados nesta branch |
+| Rota/tela | Funcionalidade | Endpoints usados |
 | --- | --- | --- |
 | `/dashboard` | Indicadores, estoque baixo e cinco últimas movimentações | `GET /api/produtos`, `GET /api/produtos/estoque-baixo`, `GET /api/movimentacoes` |
 | `/catalogo` | Consulta por nome/código, categoria, preço e disponibilidade | `GET /api/produtos`, `GET /api/categorias` |
